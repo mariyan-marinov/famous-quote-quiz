@@ -1,0 +1,17 @@
+{
+  "universe_usage_history": [
+    {
+      "universe": "The Usual Suspects",
+      "assigned_at": "2026-05-27",
+      "project": "famous-quote-quiz"
+    }
+  ],
+  "assignment_cast_snapshots": {
+    "2026-05-27-initial": {
+      "assignment_id": "2026-05-27-initial",
+      "universe": "The Usual Suspects",
+      "agents": ["Keaton", "Verbal", "McManus", "Hockney"],
+      "created_at": "2026-05-27"
+    }
+  }
+}

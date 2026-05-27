@@ -1,0 +1,56 @@
+# ─── .NET ────────────────────────────────────────────
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.db
+*.db-shm
+*.db-wal
+logs/
+
+# NuGet
+*.nupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+publish/
+
+# ─── Node / React ────────────────────────────────────
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# ─── IDE ─────────────────────────────────────────────
+.vs/
+.vscode/
+*.swp
+*.swo
+*~
+.idea/
+
+# ─── OS ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Environment ─────────────────────────────────────
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# ─── Squad: runtime state (logs, inbox, sessions) ────
+.squad/orchestration-log/
+.squad/log/
+.squad/decisions/inbox/
+.squad/sessions/
+.squad/.scratch/
+.squad-workstream
