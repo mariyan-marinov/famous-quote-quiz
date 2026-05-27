@@ -8,11 +8,11 @@ namespace FamousQuoteQuiz.Domain.Common;
 public class PaginatedRequest
 {
     /// <example>1</example>
-    [Range(1, int.MaxValue)]
+    [Range(1, int.MaxValue, ErrorMessage = "Page must be at least 1.")]
     public int Page { get; set; } = 1;
 
     /// <example>10</example>
-    [Range(1, 100)]
+    [Range(1, 100, ErrorMessage = "PageSize must be between 1 and 100.")]
     public int PageSize { get; set; } = 10;
 
     /// <example>createdAt</example>

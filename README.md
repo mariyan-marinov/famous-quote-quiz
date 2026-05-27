@@ -53,7 +53,7 @@ famous-quote-quiz/
 ├── src/
 │   ├── FamousQuoteQuiz.Api/          # ASP.NET Core Web API
 │   │   ├── Controllers/              # GameController, QuotesController, UsersController
-│   │   ├── Middleware/               # Global exception handler
+│   │   ├── Middleware/               # Global exception handler, Idempotency middleware
 │   │   └── Program.cs               # App startup & DI configuration
 │   ├── FamousQuoteQuiz.Application/  # Business logic layer
 │   │   ├── DTOs/                     # Request/response data transfer objects
@@ -70,7 +70,14 @@ famous-quote-quiz/
 │   │   ├── Repositories/            # EF Core repository implementations
 │   │   └── Services/                # IdempotencyService
 │   └── FamousQuoteQuiz.Web/          # React SPA (Vite + TypeScript)
-│       └── src/                      # React components and pages
+│       └── src/
+│           ├── components/           # Reusable UI components (Header, QuoteCard, DataTable, Toast)
+│           ├── context/              # React Contexts (GameModeContext, UserContext)
+│           ├── pages/                # Route pages (MainPage, UserSelectPage, Settings, Admin*)
+│           ├── services/             # API client layer (fetch wrapper + typed endpoints)
+│           ├── styles/               # Global styles
+│           ├── types/                # TypeScript interfaces and types
+│           └── theme.ts              # MUI theme configuration
 └── tests/
     └── FamousQuoteQuiz.Tests/        # Unit tests (xUnit + Moq)
         └── Services/                 # GameServiceTests, QuoteServiceTests, UserServiceTests
@@ -90,7 +97,7 @@ cd src/FamousQuoteQuiz.Api
 dotnet run
 ```
 
-The API will start at `https://localhost:5001` (or `http://localhost:5000`). The SQLite database is automatically created and seeded on first run.
+The API will start at `https://localhost:54609` (or `http://localhost:54610`). The SQLite database is automatically created and seeded on first run.
 
 ### Frontend (React)
 
@@ -171,6 +178,15 @@ Tests are located in `tests/FamousQuoteQuiz.Tests/` and cover the service layer:
 - **Swagger documentation** — Full OpenAPI spec with annotations and XML comments
 - **CORS configured** — Frontend origins whitelisted for development
 
+## Frontend Architecture
+
+- **State management** — React Context API (no Redux): `UserContext` (selected user profile, persisted to localStorage) and `GameModeContext` (Binary/MultipleChoice toggle, persisted to localStorage)
+- **Styling** — MUI 9 with a custom theme (`theme.ts`); per-component `.styles.ts` co-located files using MUI's `sx` prop patterns
+- **Routing** — React Router 6 with protected routes (redirects to `/select-user` if no profile selected)
+- **API layer** — Centralized fetch wrapper (`services/api.ts`) with automatic `Content-Type` headers, idempotency key injection, and typed request/response methods
+- **Proxy** — Vite dev server proxies `/api` requests to `http://localhost:54610` (no CORS issues in development)
+- **Toast notifications** — Context-based toast system for success/error feedback
+
 ## Design Decisions
 
 | Decision | Rationale |
@@ -180,6 +196,10 @@ Tests are located in `tests/FamousQuoteQuiz.Tests/` and cover the service layer:
 | Idempotency keys | Prevents duplicate game answers and entity creation on network retries; critical for quiz integrity |
 | Unit of Work pattern | Ensures transactional consistency across multiple repository operations |
 | Global exception middleware | Single place to map domain exceptions to HTTP status codes; keeps controllers thin |
+| Idempotency middleware | Request-level deduplication stored in DB; prevents duplicate quiz answers on network retries |
+| React Context over Redux | Minimal state (user + game mode); avoids unnecessary complexity for two simple shared values |
+| Per-component .styles.ts | Co-located styles avoid CSS naming collisions; keeps MUI `sx` objects out of render logic |
+| Vite proxy | Eliminates CORS during development; frontend calls `/api/*` relative paths that proxy to the backend |
 | Serilog structured logging | Enables rich querying of logs; rolling file sink for persistence without external infrastructure |
 
 ## Future Extensions

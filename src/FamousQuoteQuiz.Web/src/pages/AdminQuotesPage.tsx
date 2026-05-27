@@ -16,10 +16,12 @@ import { quoteApi, CreateQuoteRequest, UpdateQuoteRequest } from '../services/qu
 import { Quote } from '../types';
 import DataTable, { Column } from '../components/DataTable';
 import Modal from '../components/Modal';
+import { useUser } from '../context/UserContext';
 import { containerSx, titleSx, actionsBarSx, searchFieldSx } from './AdminQuotesPage.styles';
 
 export default function AdminQuotesPage() {
   const { showToast } = useToast();
+  const { currentUser } = useUser();
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -76,6 +78,7 @@ export default function AdminQuotesPage() {
         const create: CreateQuoteRequest = {
           text: formData.text,
           author: formData.author,
+          createdBy: currentUser?.username || 'system',
         };
         await quoteApi.create(create);
         showToast('Quote created', 'success');
@@ -109,10 +112,11 @@ export default function AdminQuotesPage() {
       ),
     },
     { key: 'author', label: 'Author' },
+    { key: 'createdBy', label: 'Created By' },
     {
       key: 'createdAt',
       label: 'Created',
-      render: (q: Quote) => new Date(q.createdAt).toLocaleDateString(),
+      render: (q: Quote) => new Date(q.createdAt).toLocaleString(),
     },
     {
       key: 'actions',

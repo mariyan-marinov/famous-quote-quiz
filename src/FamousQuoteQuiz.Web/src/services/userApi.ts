@@ -4,6 +4,7 @@ import { User, UserGameAnswer, PagedResult } from '../types';
 export interface CreateUserRequest {
   username: string;
   email: string;
+  createdBy: string;
 }
 
 export interface UpdateUserRequest {
@@ -24,5 +25,6 @@ export const userApi = {
 
   delete: (id: string) => api.delete(`/users/${id}`),
 
-  getAnswers: (userId: string) => api.get<UserGameAnswer[]>(`/users/${userId}/answers`),
+  getAnswers: (userId: string) =>
+    api.get<PagedResult<UserGameAnswer>>(`/game/history/${userId}?pageSize=100`).then(r => r.items),
 };

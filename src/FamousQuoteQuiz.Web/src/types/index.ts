@@ -5,6 +5,7 @@ export interface User {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  createdBy: string;
 }
 
 export interface Quote {
@@ -13,6 +14,7 @@ export interface Quote {
   author: string;
   createdAt: string;
   updatedAt: string;
+  createdBy: string;
 }
 
 export enum GameMode {

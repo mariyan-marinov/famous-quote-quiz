@@ -22,10 +22,12 @@ import { userApi, CreateUserRequest, UpdateUserRequest } from '../services/userA
 import { User } from '../types';
 import DataTable, { Column } from '../components/DataTable';
 import Modal from '../components/Modal';
+import { useUser } from '../context/UserContext';
 import { containerSx, titleSx, actionsBarSx, searchFieldSx } from './AdminUsersPage.styles';
 
 export default function AdminUsersPage() {
   const { showToast } = useToast();
+  const { currentUser } = useUser();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -88,6 +90,7 @@ export default function AdminUsersPage() {
         const create: CreateUserRequest = {
           username: formData.username,
           email: formData.email,
+          createdBy: currentUser?.username || 'system',
         };
         await userApi.create(create);
         showToast('User created', 'success');
@@ -138,10 +141,11 @@ export default function AdminUsersPage() {
         />
       ),
     },
+    { key: 'createdBy', label: 'Created By' },
     {
       key: 'createdAt',
       label: 'Created',
-      render: (user: User) => new Date(user.createdAt).toLocaleDateString(),
+      render: (user: User) => new Date(user.createdAt).toLocaleString(),
     },
     {
       key: 'actions',
@@ -152,7 +156,14 @@ export default function AdminUsersPage() {
           <IconButton size="small" onClick={() => openEdit(user)} title="Edit">
             <EditIcon fontSize="small" />
           </IconButton>
-          <IconButton size="small" onClick={() => handleToggleActive(user)} title={user.isActive ? 'Disable' : 'Enable'}>
+          <IconButton
+            size="small"
+            onClick={() => handleToggleActive(user)}
+            title={user.isActive ? 'Disable' : 'Enable'}
+            sx={{
+              color: user.isActive ? '#2e7d32' : '#c62828',
+            }}
+          >
             {user.isActive ? <ToggleOffIcon fontSize="small" /> : <ToggleOnIcon fontSize="small" />}
           </IconButton>
           <IconButton size="small" color="error" onClick={() => handleDelete(user)} title="Delete">

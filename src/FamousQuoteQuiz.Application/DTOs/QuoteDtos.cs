@@ -13,6 +13,8 @@ public class QuoteDto
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }
+
+    public string CreatedBy { get; set; } = string.Empty;
 }
 
 public class CreateQuoteRequest
@@ -28,6 +30,10 @@ public class CreateQuoteRequest
     [MaxLength(200, ErrorMessage = "Author cannot exceed 200 characters.")]
     [MinLength(2, ErrorMessage = "Author must be at least 2 characters.")]
     public string Author { get; set; } = string.Empty;
+
+    /// <example>admin</example>
+    [MaxLength(100)]
+    public string CreatedBy { get; set; } = string.Empty;
 }
 
 public class UpdateQuoteRequest

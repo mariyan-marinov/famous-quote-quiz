@@ -15,6 +15,8 @@ public class UserDto
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }
+
+    public string CreatedBy { get; set; } = string.Empty;
 }
 
 public class CreateUserRequest
@@ -30,6 +32,10 @@ public class CreateUserRequest
     [MaxLength(256, ErrorMessage = "Email cannot exceed 256 characters.")]
     [EmailAddress(ErrorMessage = "A valid email address is required.")]
     public string Email { get; set; } = string.Empty;
+
+    /// <example>admin</example>
+    [MaxLength(100)]
+    public string CreatedBy { get; set; } = string.Empty;
 }
 
 public class UpdateUserRequest
@@ -43,4 +49,7 @@ public class UpdateUserRequest
     [MaxLength(256, ErrorMessage = "Email cannot exceed 256 characters.")]
     [EmailAddress(ErrorMessage = "A valid email address is required.")]
     public string? Email { get; set; }
+
+    /// <example>true</example>
+    public bool? IsActive { get; set; }
 }

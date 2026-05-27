@@ -3,8 +3,8 @@ import { SxProps, Theme } from '@mui/material';
 export const containerSx: SxProps<Theme> = {
   py: 3,
   px: 2,
-  maxWidth: '900px',
-  mx: 'auto',
+  width: '100%',
+  maxWidth: '100%',
 };
 
 export const titleSx: SxProps<Theme> = {

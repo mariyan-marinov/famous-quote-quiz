@@ -49,7 +49,7 @@ export default function UserSelectPage() {
     if (!username.trim() || !email.trim()) return;
     setCreating(true);
     try {
-      const newUser = await userApi.create({ username: username.trim(), email: email.trim() });
+      const newUser = await userApi.create({ username: username.trim(), email: email.trim(), createdBy: 'self-registration' });
       selectUser(newUser);
       navigate('/');
     } catch {

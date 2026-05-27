@@ -4,6 +4,7 @@ import { Quote, PagedResult } from '../types';
 export interface CreateQuoteRequest {
   text: string;
   author: string;
+  createdBy: string;
 }
 
 export interface UpdateQuoteRequest {

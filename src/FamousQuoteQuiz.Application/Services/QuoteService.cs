@@ -64,7 +64,8 @@ public class QuoteService : IQuoteService
             Text = request.Text,
             Author = request.Author,
             CreatedAt = now,
-            UpdatedAt = now
+            UpdatedAt = now,
+            CreatedBy = request.CreatedBy
         };
 
         await _quoteRepository.AddAsync(quote, cancellationToken);
@@ -113,6 +114,7 @@ public class QuoteService : IQuoteService
         Text = quote.Text,
         Author = quote.Author,
         CreatedAt = quote.CreatedAt,
-        UpdatedAt = quote.UpdatedAt
+        UpdatedAt = quote.UpdatedAt,
+        CreatedBy = quote.CreatedBy
     };
 }

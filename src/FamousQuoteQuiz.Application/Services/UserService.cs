@@ -75,7 +75,8 @@ public class UserService : IUserService
             Email = request.Email,
             IsActive = true,
             CreatedAt = now,
-            UpdatedAt = now
+            UpdatedAt = now,
+            CreatedBy = request.CreatedBy
         };
 
         await _userRepository.AddAsync(user, cancellationToken);
@@ -107,6 +108,11 @@ public class UserService : IUserService
             if (existingByEmail is not null)
                 throw new ConflictException($"Email '{request.Email}' is already in use.");
             user.Email = request.Email;
+        }
+
+        if (request.IsActive.HasValue)
+        {
+            user.IsActive = request.IsActive.Value;
         }
 
         user.UpdatedAt = DateTime.UtcNow;
@@ -148,6 +154,7 @@ public class UserService : IUserService
         Email = user.Email,
         IsActive = user.IsActive,
         CreatedAt = user.CreatedAt,
-        UpdatedAt = user.UpdatedAt
+        UpdatedAt = user.UpdatedAt,
+        CreatedBy = user.CreatedBy
     };
 }

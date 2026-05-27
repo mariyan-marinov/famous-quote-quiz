@@ -3,6 +3,7 @@ using FamousQuoteQuiz.Application.Interfaces;
 using FamousQuoteQuiz.Application.Services;
 using FamousQuoteQuiz.Domain.Interfaces;
 using FamousQuoteQuiz.Infrastructure.Data;
+using Microsoft.AspNetCore.Mvc;
 using FamousQuoteQuiz.Infrastructure.Repositories;
 using FamousQuoteQuiz.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
@@ -39,7 +40,34 @@ builder.Services.AddScoped<IGameService, GameService>();
 builder.Services.AddScoped<IIdempotencyService, IdempotencyService>();
 
 // ──── Controllers ────
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errors = context.ModelState
+                .Where(e => e.Value?.Errors.Count > 0)
+                .SelectMany(e => e.Value!.Errors.Select(err => new
+                {
+                    field = e.Key,
+                    message = err.ErrorMessage
+                }))
+                .ToList();
+
+            var detail = string.Join("; " + Environment.NewLine, errors.Select(e =>
+                string.IsNullOrEmpty(e.field) ? e.message : $"{e.field}: {e.message}"));
+
+            var problemDetails = new ValidationProblemDetails(context.ModelState)
+            {
+                Status = 400,
+                Title = "Validation Error",
+                Detail = detail,
+                Type = "https://tools.ietf.org/html/rfc7807"
+            };
+
+            return new BadRequestObjectResult(problemDetails);
+        };
+    });
 
 // ──── Swagger ────
 builder.Services.AddEndpointsApiExplorer();
@@ -118,7 +146,7 @@ using (var scope = app.Services.CreateScope())
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
 
-    await context.Database.EnsureCreatedAsync();
+    await context.Database.MigrateAsync();
     await DatabaseSeeder.SeedAsync(context, logger);
 }
 
