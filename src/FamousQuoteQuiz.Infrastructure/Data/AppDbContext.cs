@@ -25,6 +25,8 @@ public class AppDbContext : DbContext
             entity.HasIndex(e => e.IsActive);
             entity.Property(e => e.Username).HasMaxLength(100).IsRequired();
             entity.Property(e => e.Email).HasMaxLength(256).IsRequired();
+            entity.Property(e => e.Role)
+                .IsRequired();
         });
 
         modelBuilder.Entity<Quote>(entity =>

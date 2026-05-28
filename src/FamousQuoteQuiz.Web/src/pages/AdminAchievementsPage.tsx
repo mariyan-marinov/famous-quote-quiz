@@ -10,14 +10,24 @@ import {
   InputLabel,
   Stack,
 } from '@mui/material';
+
 import { useToast } from '../components/Toast';
 import { userApi } from '../services/userApi';
 import { User, UserGameAnswer, GameMode } from '../types';
 import DataTable, { Column } from '../components/DataTable';
+import { useUser } from '../context/UserContext';
 import { containerSx, titleSx, actionsBarSx, filterBarSx, emptyStateSx } from './AdminAchievementsPage.styles';
 
 export default function AdminAchievementsPage() {
   const { showToast } = useToast();
+  const { currentUser } = useUser();
+  if (!currentUser || currentUser.role !== 'Admin') {
+    return (
+      <Box sx={{ p: 4 }}>
+        <Typography variant="h5" color="error">Admin access required.</Typography>
+      </Box>
+    );
+  }
   const [users, setUsers] = useState<User[]>([]);
   const [selectedUserId, setSelectedUserId] = useState<string>('');
   const [answers, setAnswers] = useState<UserGameAnswer[]>([]);

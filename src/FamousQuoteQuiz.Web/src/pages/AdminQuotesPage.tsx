@@ -22,6 +22,13 @@ import { containerSx, titleSx, actionsBarSx, searchFieldSx } from './AdminQuotes
 export default function AdminQuotesPage() {
   const { showToast } = useToast();
   const { currentUser } = useUser();
+  if (!currentUser || currentUser.role !== 'Admin') {
+    return (
+      <Box sx={{ p: 4 }}>
+        <Typography variant="h5" color="error">Admin access required.</Typography>
+      </Box>
+    );
+  }
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');

@@ -28,6 +28,13 @@ import { containerSx, titleSx, actionsBarSx, searchFieldSx } from './AdminUsersP
 export default function AdminUsersPage() {
   const { showToast } = useToast();
   const { currentUser } = useUser();
+  if (!currentUser || currentUser.role !== 'Admin') {
+    return (
+      <Box sx={{ p: 4 }}>
+        <Typography variant="h5" color="error">Admin access required.</Typography>
+      </Box>
+    );
+  }
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');

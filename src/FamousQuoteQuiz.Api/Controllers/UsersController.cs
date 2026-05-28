@@ -12,6 +12,7 @@ namespace FamousQuoteQuiz.Api.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Produces("application/json")]
+
 public class UsersController : ControllerBase
 {
     private readonly IUserService _userService;
@@ -19,6 +20,14 @@ public class UsersController : ControllerBase
     public UsersController(IUserService userService)
     {
         _userService = userService;
+    }
+
+    private bool IsAdmin()
+    {
+        var roleHeader = Request.Headers["X-User-Role"].FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(roleHeader))
+            return false;
+        return Enum.TryParse<FamousQuoteQuiz.Domain.Enums.UserRole>(roleHeader, true, out var role) && role == FamousQuoteQuiz.Domain.Enums.UserRole.Admin;
     }
 
     /// <summary>
@@ -42,6 +51,8 @@ public class UsersController : ControllerBase
     [SwaggerResponse(404, "User not found")]
     public async Task<ActionResult<UserDto>> GetById(Guid id, CancellationToken cancellationToken)
     {
+        if (!IsAdmin())
+            return Forbid();
         var user = await _userService.GetByIdAsync(id, cancellationToken);
         return Ok(user);
     }
@@ -77,6 +88,8 @@ public class UsersController : ControllerBase
     [SwaggerResponse(409, "Username or email already exists")]
     public async Task<ActionResult<UserDto>> Update(Guid id, [FromBody] UpdateUserRequest request, CancellationToken cancellationToken)
     {
+        if (!IsAdmin())
+            return Forbid();
         var user = await _userService.UpdateAsync(id, request, cancellationToken);
         return Ok(user);
     }
@@ -90,6 +103,8 @@ public class UsersController : ControllerBase
     [SwaggerResponse(404, "User not found")]
     public async Task<IActionResult> Disable(Guid id, CancellationToken cancellationToken)
     {
+        if (!IsAdmin())
+            return Forbid();
         await _userService.DisableAsync(id, cancellationToken);
         return NoContent();
     }
@@ -103,6 +118,8 @@ public class UsersController : ControllerBase
     [SwaggerResponse(404, "User not found")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
+        if (!IsAdmin())
+            return Forbid();
         await _userService.DeleteAsync(id, cancellationToken);
         return NoContent();
     }

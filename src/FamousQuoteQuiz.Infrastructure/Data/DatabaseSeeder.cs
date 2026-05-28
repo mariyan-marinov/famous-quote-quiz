@@ -36,6 +36,20 @@ public static class DatabaseSeeder
 
         await context.Quotes.AddRangeAsync(quotes);
 
+
+        // Seed an admin user
+        var adminUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Username = "admin",
+            Email = "admin@example.com",
+            IsActive = true,
+            Role = FamousQuoteQuiz.Domain.Enums.UserRole.Admin,
+            CreatedAt = now,
+            UpdatedAt = now
+        };
+        await context.Users.AddAsync(adminUser);
+
         // Seed a default user for testing
         var defaultUser = new User
         {
@@ -43,6 +57,7 @@ public static class DatabaseSeeder
             Username = "demo_user",
             Email = "demo@example.com",
             IsActive = true,
+            Role = FamousQuoteQuiz.Domain.Enums.UserRole.User,
             CreatedAt = now,
             UpdatedAt = now
         };

@@ -12,6 +12,7 @@ namespace FamousQuoteQuiz.Api.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Produces("application/json")]
+
 public class QuotesController : ControllerBase
 {
     private readonly IQuoteService _quoteService;
@@ -19,6 +20,12 @@ public class QuotesController : ControllerBase
     public QuotesController(IQuoteService quoteService)
     {
         _quoteService = quoteService;
+    }
+
+    private bool IsAdmin()
+    {
+        var role = Request.Headers["X-User-Role"].FirstOrDefault();
+        return string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -29,6 +36,8 @@ public class QuotesController : ControllerBase
     [SwaggerResponse(200, "Paginated list of quotes", typeof(PagedResult<QuoteDto>))]
     public async Task<ActionResult<PagedResult<QuoteDto>>> GetAll([FromQuery] PaginatedRequest request, CancellationToken cancellationToken)
     {
+        if (!IsAdmin())
+            return Forbid();
         var result = await _quoteService.GetAllAsync(request, cancellationToken);
         return Ok(result);
     }
@@ -42,6 +51,8 @@ public class QuotesController : ControllerBase
     [SwaggerResponse(404, "Quote not found")]
     public async Task<ActionResult<QuoteDto>> GetById(Guid id, CancellationToken cancellationToken)
     {
+        if (!IsAdmin())
+            return Forbid();
         var quote = await _quoteService.GetByIdAsync(id, cancellationToken);
         return Ok(quote);
     }
@@ -58,6 +69,8 @@ public class QuotesController : ControllerBase
         [FromHeader(Name = "Idempotency-Key")] string idempotencyKey,
         CancellationToken cancellationToken)
     {
+        if (!IsAdmin())
+            return Forbid();
         if (string.IsNullOrWhiteSpace(idempotencyKey))
             return BadRequest(new { error = "Idempotency-Key header is required." });
 
@@ -75,6 +88,8 @@ public class QuotesController : ControllerBase
     [SwaggerResponse(404, "Quote not found")]
     public async Task<ActionResult<QuoteDto>> Update(Guid id, [FromBody] UpdateQuoteRequest request, CancellationToken cancellationToken)
     {
+        if (!IsAdmin())
+            return Forbid();
         var quote = await _quoteService.UpdateAsync(id, request, cancellationToken);
         return Ok(quote);
     }
@@ -88,6 +103,8 @@ public class QuotesController : ControllerBase
     [SwaggerResponse(404, "Quote not found")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
+        if (!IsAdmin())
+            return Forbid();
         await _quoteService.DeleteAsync(id, cancellationToken);
         return NoContent();
     }

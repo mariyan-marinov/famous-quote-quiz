@@ -20,6 +20,12 @@ public class GameController : ControllerBase
     {
         _gameService = gameService;
     }
+    
+    private bool IsAdmin()
+    {
+        var role = Request.Headers["X-User-Role"].FirstOrDefault();
+        return string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>
     /// Get the next quiz question for a user.
@@ -70,6 +76,8 @@ public class GameController : ControllerBase
         [FromQuery] PaginatedRequest pagination,
         CancellationToken cancellationToken)
     {
+        if (!IsAdmin())
+            return Forbid();
         var history = await _gameService.GetUserHistoryAsync(userId, pagination, cancellationToken);
         return Ok(history);
     }

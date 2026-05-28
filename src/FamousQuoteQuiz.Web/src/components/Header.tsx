@@ -37,27 +37,31 @@ export default function Header() {
             </IconButton>
           )}
         </NavLink>
-        <NavLink to="/admin/users" style={{ textDecoration: 'none' }}>
-          {({ isActive }) => (
-            <IconButton sx={navLinkSx(isActive)} title="Users">
-              <PeopleIcon fontSize="small" />
-            </IconButton>
-          )}
-        </NavLink>
-        <NavLink to="/admin/quotes" style={{ textDecoration: 'none' }}>
-          {({ isActive }) => (
-            <IconButton sx={navLinkSx(isActive)} title="Quotes">
-              <FormatQuoteIcon fontSize="small" />
-            </IconButton>
-          )}
-        </NavLink>
-        <NavLink to="/admin/achievements" style={{ textDecoration: 'none' }}>
-          {({ isActive }) => (
-            <IconButton sx={navLinkSx(isActive)} title="Achievements">
-              <EmojiEventsIcon fontSize="small" />
-            </IconButton>
-          )}
-        </NavLink>
+        {currentUser?.role === 'Admin' && (
+          <>
+            <NavLink to="/admin/users" style={{ textDecoration: 'none' }}>
+              {({ isActive }) => (
+                <IconButton sx={navLinkSx(isActive)} title="Users">
+                  <PeopleIcon fontSize="small" />
+                </IconButton>
+              )}
+            </NavLink>
+            <NavLink to="/admin/quotes" style={{ textDecoration: 'none' }}>
+              {({ isActive }) => (
+                <IconButton sx={navLinkSx(isActive)} title="Quotes">
+                  <FormatQuoteIcon fontSize="small" />
+                </IconButton>
+              )}
+            </NavLink>
+            <NavLink to="/admin/achievements" style={{ textDecoration: 'none' }}>
+              {({ isActive }) => (
+                <IconButton sx={navLinkSx(isActive)} title="Achievements">
+                  <EmojiEventsIcon fontSize="small" />
+                </IconButton>
+              )}
+            </NavLink>
+          </>
+        )}
         <Typography sx={titleSx}>Who Said It?</Typography>
         {currentUser && (
           <>

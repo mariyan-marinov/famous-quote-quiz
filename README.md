@@ -187,6 +187,31 @@ Tests are located in `tests/FamousQuoteQuiz.Tests/` and cover the service layer:
 - **Proxy** — Vite dev server proxies `/api` requests to `http://localhost:54610` (no CORS issues in development)
 - **Toast notifications** — Context-based toast system for success/error feedback
 
+## Admin Role & Authorization
+
+The application implements **role-based access control** for admin features (user and quote management) using a simple header-based approach:
+
+- **Admin users** can access the admin UI and perform CRUD operations on users and quotes.
+- **Regular users** can only play the quiz and view their own history.
+- The **frontend** restricts admin navigation and pages to users with the `Admin` role.
+- The **backend** enforces admin-only access for protected endpoints by checking the `X-User-Role` HTTP header.
+
+### Why X-User-Role Header?
+
+For simplicity, instead of implementing JWT authentication, the app uses a custom `X-User-Role` header to communicate the user's role from the frontend to the backend. This header is automatically injected into all API requests after a user is selected or created. The backend checks this header to allow or deny access to admin endpoints.
+
+**Note:** This approach is suitable for demo and learning purposes. For production, use JWT or another secure authentication/authorization mechanism.
+
+#### Example
+
+- When an admin user is selected, all API requests include:
+    ```http
+    X-User-Role: Admin
+    ```
+- The backend checks this header for endpoints like `/api/users`, `/api/quotes`, and `/api/game/history/{userId}`.
+
+If a non-admin user or a request without the header tries to access an admin endpoint, the backend returns `403 Forbidden`.
+
 ## Design Decisions
 
 | Decision | Rationale |

@@ -6,6 +6,7 @@ export interface User {
   createdAt: string;
   updatedAt: string;
   createdBy: string;
+  role: 'Admin' | 'User';
 }
 
 export interface Quote {

@@ -1,11 +1,20 @@
+
 const API_BASE = '/api';
+
+// Allow dynamic header injection (e.g., X-User-Role)
+let getExtraHeaders: (() => Record<string, string> | undefined) | undefined;
+export function setApiExtraHeaders(fn: (() => Record<string, string> | undefined) | undefined) {
+  getExtraHeaders = fn;
+}
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const { headers, ...rest } = options || {};
+  const extraHeaders = getExtraHeaders ? getExtraHeaders() : undefined;
   const response = await fetch(`${API_BASE}${url}`, {
     ...rest,
     headers: {
       'Content-Type': 'application/json',
+      ...(extraHeaders || {}),
       ...(headers as Record<string, string>),
     },
   });

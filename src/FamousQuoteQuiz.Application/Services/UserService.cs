@@ -76,7 +76,8 @@ public class UserService : IUserService
             IsActive = true,
             CreatedAt = now,
             UpdatedAt = now,
-            CreatedBy = request.CreatedBy
+            CreatedBy = request.CreatedBy,
+            Role = request.Role
         };
 
         await _userRepository.AddAsync(user, cancellationToken);
@@ -155,6 +156,7 @@ public class UserService : IUserService
         IsActive = user.IsActive,
         CreatedAt = user.CreatedAt,
         UpdatedAt = user.UpdatedAt,
-        CreatedBy = user.CreatedBy
+        CreatedBy = user.CreatedBy,
+        Role = user.Role
     };
 }
